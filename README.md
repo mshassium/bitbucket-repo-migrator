@@ -6,6 +6,7 @@ This script will automatically initiate a transfer for all repositories in a giv
 
 ## How to Use
 Edit rename/copy the "env-template.py" file to "env.py" (as env.py is in the .gitignore) and fill it out accordingly. In order to get the `crsftoken` and the `cookies`, you will need to:
+        
         1. Through the UI, navigate to a repository setting and open the option to transfer the repo;
         2. Fill in the destination workspace;
         3. Open the browser dev tools in the network tab;
@@ -14,11 +15,11 @@ Edit rename/copy the "env-template.py" file to "env.py" (as env.py is in the .gi
 
 Install package dependencies with the follow commands:
 
-        pip3 install -r requirements.txt
+        $ pip3 install -r requirements.txt
 
 Once the dependencies are satisfied and you have provided your unique details, simply run the script with Python 3.6+ and follow any prompts.
 
 Run script with python via:
 
-        python3 bulk_transfer_repos.py
+        $ python3 bulk_transfer_repos.py
 
