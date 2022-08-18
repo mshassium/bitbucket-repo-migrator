@@ -18,34 +18,53 @@ except [ImportError, AttributeError]:
           'Please follow the readme to ensure that all attributes are present and try again.')
     exit()  
 
-def get_repos():
-    r = session.get(repo_url)
-    r_json = r.json()
-    repo_list = r_json.get('values')
-    for repo in repo_list:
-        repo_name = repo.get('slug')
-        yield repo_name.strip()
+def get_repos(page=None, limit=1_000):
+    while True:
+        params = {'page': page, 'limit': limit}
+        endpoint = f'{repo_url}'
+        r = session.get(endpoint, params)
+        r_json = r.json()
+        for raw_repo in r_json.get('values'):
+            yield raw_repo.get('slug')
+
+        if page == None:
+            page = 1
+
+        if r_json.get('next'):
+            page += 1
+        else:
+            return
 
 def transferRepo(repo_name):
     data = {'user': new_workspace}
+    endpoint = transfer_url + repo_name + '/admin/transfer'
     headers = {
-        'content-type': 'application/x-www-form-urlencoded',
-        'x-csrftoken': csrftoken,
-        'accept': '*/*',
-        'referer': 'https://bitbucket.org/{old_workspace}/{repo_name}/admin',
-        'cookie': cookies
+        'Referer': endpoint,
+        'X-CSRFToken': csrftoken,
+        'cookie': cookies,
+        'Accept': '*/*',
+        'Accept-Language': 'en-US,en;q=0.7,fr-FR;q=0.3',
+        'Accept-Encoding': 'gzip, deflate, br',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-Bitbucket-Frontend': 'frontbucket',
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Origin': 'https://bitbucket.org',
+        'Connection': 'keep-alive',
+        'Sec-Fetch-Dest': 'empty',
+        'Sec-Fetch-Mode': 'cors',
+        'Sec-Fetch-Site': 'same-origin'
     }
-    r = session.post(transfer_url + repo_name + '/admin/transfer', headers=headers, data=data)
-    return [r.status_code, r.text]
+    r = session.post(endpoint, headers=headers, data=data)
+    return r.status_code, r.text
 
 def main():
-    for result in get_repos():
-        status = transferRepo(result)
+    for repo_slug in get_repos():
+        status_code, response_text = transferRepo(repo_slug)
         
-        if status[0] == 200:
-            print(f"Transfer request intiated for the repo {result}")
+        if status_code == 200:
+            print(f"Transfer request intiated for the repo {repo_slug}")
         else:
-            print(str(status[0]) + ':' + str(status[1]) + ' - ' + result)
+            print(str(status_code) + ':' + str(response_text) + ' - ' + repo_slug)
             
             
 if __name__ == '__main__':
