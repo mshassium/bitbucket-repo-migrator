@@ -37,9 +37,9 @@ def get_repos(page=None, limit=1_000):
 
 def transferRepo(repo_name):
     data = {'user': new_workspace}
-    URL = transfer_url + repo_name + '/admin/transfer'
+    endpoint = transfer_url + repo_name + '/admin/transfer'
     headers = {
-        'Referer': URL,
+        'Referer': endpoint,
         'X-CSRFToken': csrftoken,
         'cookie': cookies,
         'Accept': '*/*',
@@ -54,17 +54,17 @@ def transferRepo(repo_name):
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Site': 'same-origin'
     }
-    r = session.post(URL, headers=headers, data=data)
-    return [r.status_code, r.text]
+    r = session.post(endpoint, headers=headers, data=data)
+    return r.status_code, r.text
 
 def main():
-    for repo in get_repos():
-        response = transferRepo(repo)
+    for repo_slug in get_repos():
+        status_code, response_text = transferRepo(repo_slug)
         
-        if response[0] == 200:
-            print(f"Transfer request intiated for the repo {repo}")
+        if status_code == 200:
+            print(f"Transfer request intiated for the repo {repo_slug}")
         else:
-            print(str(response[0]) + ':' + str(response[1]) + ' - ' + repo)
+            print(str(status_code) + ':' + str(response_text) + ' - ' + repo_slug)
             
             
 if __name__ == '__main__':
