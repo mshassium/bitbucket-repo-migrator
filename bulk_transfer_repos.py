@@ -22,7 +22,7 @@ def get_repos(page=None, limit=1_000):
     while True:
         params = {'page': page, 'limit': limit}
         endpoint = f'{repo_url}'
-        r = session.get(endpoint, params)
+        r = session.get(url=endpoint, params=params)
         r_json = r.json()
         for raw_repo in r_json.get('values'):
             yield raw_repo.get('slug')
